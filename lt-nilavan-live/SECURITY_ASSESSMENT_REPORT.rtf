@@ -1,0 +1,78 @@
+{\rtf1\ansi\deff0
+{\fonttbl{\f0\fswiss\fcharset0 Arial;}{\f1\fmodern\fcharset0 Courier New;}}
+{\colortbl ;\red255\green0\blue0;\red0\green0\blue255;}
+\viewkind4\uc1\pard\lang1033\f0\fs32\b Security Vulnerability Assessment Report\b0\fs24\par
+\par
+\b Project:\b0  LT-Nilavan-Live\par
+\b Date:\b0  May 8, 2026\par
+\b Reference:\b0  OWASP Top 10 2021\par
+\par
+\hr\par
+\par
+\fs28\b 1. HTML Injection / Cross-Site Scripting (XSS)\b0\fs24\par
+\b Vulnerability Name:\b0  Unsanitized HTML Email Injection\par
+\b OWASP Category:\b0  A03:2021-Injection\par
+\b Affected File:\b0  app/api/sendgrid/route.ts (Lines 29-47)\par
+\b Severity:\b0  \cf1\b High\b0\cf0\par
+\par
+\b Description:\b0\par
+The application takes user input from the contact form (name, email, phone, message) and directly embeds it into an HTML template for an email sent via SendGrid. There is no escaping or sanitization of these strings.\par
+\par
+\b Business Impact:\b0\par
+An attacker can send malicious scripts or HTML to the recipient. If the recipient views the email in a vulnerable mail client, the script could execute, potentially stealing session information or redirecting the user to a phishing site.\par
+\par
+\b Proof of Concept:\b0\par
+\f1\fs20 curl -X POST http://localhost:3000/api/sendgrid -H "Content-Type: application/json" -d '\{"name": "<img src=x onerror=alert(\"XSS\")>", "email": "attacker@example.com", "message": "Malicious Link"\}'\f0\fs24\par
+\par
+\b Recommended Fix:\b0\par
+Escape HTML characters before injecting them into the template or use plain-text emails.\par
+\par
+\hr\par
+\par
+\fs28\b 2. Lack of Rate Limiting\b0\fs24\par
+\b Vulnerability Name:\b0  Unprotected API Endpoint (Email Flooding)\par
+\b OWASP Category:\b0  A05:2021-Security Misconfiguration\par
+\b Affected File:\b0  app/api/sendgrid/route.ts (Entire file)\par
+\b Severity:\b0  \b Medium\b0\par
+\par
+\b Description:\b0\par
+The /api/sendgrid endpoint is publicly accessible and lacks any rate limiting or bot detection. An attacker can automate POST requests to this endpoint.\par
+\par
+\b Business Impact:\b0\par
+An attacker can spam the recipient inbox, exhaust the SendGrid API quota, and increase operational costs.\par
+\par
+\b Recommended Fix:\b0\par
+Implement rate limiting (e.g., using Upstash or custom middleware) and add a CAPTCHA to the frontend form.\par
+\par
+\hr\par
+\par
+\fs28\b 3. Missing Server-Side Input Validation\b0\fs24\par
+\b Vulnerability Name:\b0  Insecure Data Handling\par
+\b OWASP Category:\b0  A03:2021-Injection\par
+\b Affected File:\b0  app/api/sendgrid/route.ts (Line 6-7)\par
+\b Severity:\b0  \b Medium\b0\par
+\par
+\b Description:\b0\par
+The server accepts the JSON body without validating the length or format of fields, relying solely on frontend checks.\par
+\par
+\b Business Impact:\b0\par
+An attacker can send massive payloads to cause memory exhaustion or bypass format requirements.\par
+\par
+\b Recommended Fix:\b0\par
+Use a validation library like Zod to enforce strict schemas on the server side.\par
+\par
+\hr\par
+\par
+\fs28\b 4. Client-Side CSS Injection\b0\fs24\par
+\b Vulnerability Name:\b0  Potential CSS Injection\par
+\b OWASP Category:\b0  A03:2021-Injection\par
+\b Affected File:\b0  components/ui/chart.tsx (Line 81)\par
+\b Severity:\b0  \b Low\b0\par
+\par
+\b Description:\b0\par
+The component injects dynamic styles using dangerouslySetInnerHTML. If the variables used are ever user-controlled, it could lead to CSS injection.\par
+\par
+\b Recommended Fix:\b0\par
+Use standard React style objects instead of raw HTML style tags.\par
+\par
+\}
